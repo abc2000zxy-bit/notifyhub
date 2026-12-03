@@ -26,11 +26,26 @@ jobs:
       - name: Build web app
         run: npm run build
 
+      - name: Start from a clean Android project
+        run: rm -rf android
+
       - name: Add Android platform
         run: npx cap add android
 
       - name: Add notification listener (native Java + manifest)
         run: node scripts/patch-android.js
+
+      - name: Check for duplicate Java classes
+        run: |
+          echo "Java files that will compile:"
+          find android/app/src/main/java -name "*.java" | sort
+          DUPES=$(find android/app/src/main/java -name "*.java" -exec basename {} \; | sort | uniq -d)
+          if [ -n "$DUPES" ]; then
+            echo "DUPLICATE CLASS FILES FOUND:"
+            echo "$DUPES"
+            find android/app/src/main/java -name "*.java" -exec grep -l "class" {} \;
+            exit 1
+          fi
 
       - name: Sync Capacitor
         run: npx cap sync android
