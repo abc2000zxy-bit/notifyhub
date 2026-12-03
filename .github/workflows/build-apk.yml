@@ -50,6 +50,15 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Diagnose duplicate class source
+        run: |
+          echo "=== Every file defining NotificationStore ==="
+          grep -rln "class NotificationStore" android/ || true
+          echo "=== Source sets / srcDirs in Gradle files ==="
+          grep -rn -i "srcDir\|sourceSets\|java.srcDirs" android/ --include=*.gradle || true
+          echo "=== Java source folders on disk ==="
+          find android -type d -path "*src*java*" | sort
+
       - name: Build debug APK
         working-directory: android
         run: |
